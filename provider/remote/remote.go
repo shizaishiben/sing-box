@@ -188,6 +188,7 @@ func (s *ProviderRemote) StartContext(ctx context.Context, startContext *adapter
 	startContext.Register(transport)
 	s.httpClient = &http.Client{Transport: transport}
 	if !loadedFromCache && !loadedFromInitialPath {
+		ctx = interrupt.ContextWithIsProviderConnection(ctx)
 		err = s.fetch(ctx, true)
 		if err != nil {
 			return E.Cause(err, "initial outbound provider: ", s.Tag())
@@ -207,7 +208,8 @@ func (s *ProviderRemote) Update() error {
 	if s.ticker != nil {
 		s.ticker.Reset(s.updateInterval)
 	}
-	return s.fetch(s.ctx, false)
+	ctx := interrupt.ContextWithIsProviderConnection(s.ctx)
+	return s.fetch(ctx, false)
 }
 
 func (s *ProviderRemote) UpdatedAt() time.Time {
@@ -258,7 +260,8 @@ func (s *ProviderRemote) resolveTransport() (adapter.HTTPTransport, error) {
 }
 
 func (s *ProviderRemote) updateOnce() {
-	if err := s.fetch(s.ctx, false); err != nil {
+	ctx := interrupt.ContextWithIsProviderConnection(s.ctx)
+	if err := s.fetch(ctx, false); err != nil {
 		s.logger.Error("update outbound provider: ", err)
 	}
 }

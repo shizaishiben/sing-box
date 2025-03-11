@@ -20,7 +20,27 @@ func TestInterruptKeepsResourceDownloadAndClosesOutsideLock(t *testing.T) {
 	detach = group.Add(callbackCloser(func() error { detach(); close(closed); return nil }), true)
 	left, right := net.Pipe()
 	defer right.Close()
-	provider := group.NewConn(left, true, true)
+	provider := group.NewConn(left, true, true, false)
+	defer provider.Close()
+	done := make(chan struct{})
+	go func() { group.Interrupt(true); close(done) }()
+	select {
+	case <-done:
+	case <-time.After(time.Second):
+		t.Fatal("Close callback deadlocked with interrupt group")
+	}
+	<-closed
+	require.Equal(t, 1, group.connections.Len())
+}
+
+func TestInterruptKeepsProviderAndClosesOutsideLock(t *testing.T) {
+	group := NewGroup()
+	var detach func()
+	closed := make(chan struct{})
+	detach = group.Add(callbackCloser(func() error { detach(); close(closed); return nil }), true)
+	left, right := net.Pipe()
+	defer right.Close()
+	provider := group.NewConn(left, true, false, true)
 	defer provider.Close()
 	done := make(chan struct{})
 	go func() { group.Interrupt(true); close(done) }()
@@ -55,8 +75,8 @@ func TestGroupResourceDownloadProtection(t *testing.T) {
 					group := NewGroup()
 					tcp := new(testGroupConn)
 					udp := new(testGroupPacketConn)
-					wrappedTCP := group.NewConn(tcp, external, resourceDownload)
-					wrappedUDP := group.NewPacketConn(udp, external, resourceDownload)
+					wrappedTCP := group.NewConn(tcp, external, resourceDownload, false)
+					wrappedUDP := group.NewPacketConn(udp, external, resourceDownload, false)
 					group.Interrupt(interruptExternal)
 					expected := !resourceDownload && (!external || interruptExternal)
 					require.Equal(t, expected, tcp.closed)

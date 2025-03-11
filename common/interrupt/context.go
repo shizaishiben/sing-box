@@ -25,3 +25,13 @@ func IsResourceDownloadFromContext(ctx context.Context) bool {
 	isResourceDownload, _ := ctx.Value(contextKeyIsResourceDownload{}).(bool)
 	return isResourceDownload
 }
+
+type contextKeyIsProviderConnection struct{}
+
+func ContextWithIsProviderConnection(ctx context.Context) context.Context {
+	return context.WithValue(ctx, contextKeyIsProviderConnection{}, true)
+}
+
+func IsProviderConnectionFromContext(ctx context.Context) bool {
+	return ctx.Value(contextKeyIsProviderConnection{}) != nil
+}

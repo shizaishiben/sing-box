@@ -17,6 +17,7 @@ type groupConnItem struct {
 	conn               io.Closer
 	isExternal         bool
 	isResourceDownload bool
+	isProvider         bool
 }
 
 func NewGroup() *Group {
@@ -34,17 +35,17 @@ func (g *Group) Add(closer io.Closer, isExternal bool) (remove func()) {
 	}
 }
 
-func (g *Group) NewConn(conn net.Conn, isExternal, isResourceDownload bool) net.Conn {
+func (g *Group) NewConn(conn net.Conn, isExternal, isResourceDownload, isProvider bool) net.Conn {
 	g.access.Lock()
 	defer g.access.Unlock()
-	item := g.connections.PushBack(&groupConnItem{conn, isExternal, isResourceDownload})
+	item := g.connections.PushBack(&groupConnItem{conn: conn, isExternal: isExternal, isResourceDownload: isResourceDownload, isProvider: isProvider})
 	return &Conn{Conn: conn, group: g, element: item}
 }
 
-func (g *Group) NewPacketConn(conn net.PacketConn, isExternal, isResourceDownload bool) net.PacketConn {
+func (g *Group) NewPacketConn(conn net.PacketConn, isExternal, isResourceDownload, isProvider bool) net.PacketConn {
 	g.access.Lock()
 	defer g.access.Unlock()
-	item := g.connections.PushBack(&groupConnItem{conn, isExternal, isResourceDownload})
+	item := g.connections.PushBack(&groupConnItem{conn: conn, isExternal: isExternal, isResourceDownload: isResourceDownload, isProvider: isProvider})
 	return newPacketConn(g, conn, item)
 }
 
@@ -53,7 +54,7 @@ func (g *Group) Interrupt(interruptExternalConnections bool) {
 	var closers []io.Closer
 	for element := g.connections.Front(); element != nil; {
 		nextElement := element.Next()
-		if !element.Value.isResourceDownload && (!element.Value.isExternal || interruptExternalConnections) {
+		if !element.Value.isResourceDownload && !element.Value.isProvider && (!element.Value.isExternal || interruptExternalConnections) {
 			closers = append(closers, element.Value.conn)
 			g.connections.Remove(element)
 		}
