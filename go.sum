@@ -391,6 +391,8 @@ github.com/shizaishiben/sing-snell v0.0.0-20261203075542-b932e92962e3 h1:kdVshxc
 github.com/shizaishiben/sing-snell v0.0.0-20261203075542-b932e92962e3/go.mod h1:9O6b0qRI/QjuycrYQVnftrRjztzHUV2qYuX6rmpDtCY=
 github.com/shizaishiben/sing-tun v0.9.7-0.20261211040034-7e97ba6b0a23 h1:CHp3TgvsQOSHs51s7+N7dyPxa0Tf4mNfizKiVZXowpY=
 github.com/shizaishiben/sing-tun v0.9.7-0.20261211040034-7e97ba6b0a23/go.mod h1:4zbFh2PyjeJikVCvcjdOC+wL71Jg6Kw+z5OKrLRdfOk=
+github.com/shizaishiben/sing-tun v0.9.7-0.20261211062409-f3482de07e7f h1:p4LbhTCwb0U0urIMV/Dml7eS5HLeJduxBH2pG/atW0E=
+github.com/shizaishiben/sing-tun v0.9.7-0.20261211062409-f3482de07e7f/go.mod h1:4zbFh2PyjeJikVCvcjdOC+wL71Jg6Kw+z5OKrLRdfOk=
 github.com/shizaishiben/tailscale v1.106.3-sing-box-1.15-mod.1.0.20261204143253-d8e0fd9281c1 h1:0PVBzjj5D3Uodn25FoLKUMc8ePdtL62bCe2poext69Y=
 github.com/shizaishiben/tailscale v1.106.3-sing-box-1.15-mod.1.0.20261204143253-d8e0fd9281c1/go.mod h1:/fHrFaIIgJuWDB5+VmB/UP5i2Y5wVTShSBgtWI2INkI=
 github.com/shizaishiben/wireguard-go v0.0.8-0.20261126060006-feba8217c4a5 h1:x0EVSoiHhubhWBzLYxovir6dnCieO9JYLBOpPiQhFzk=
