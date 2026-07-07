@@ -247,6 +247,12 @@ github.com/pmezard/go-difflib v1.0.0/go.mod h1:iKH77koFhYxTK1pcRnkKkqfTogsbg7gZN
 github.com/prometheus/client_model v0.0.0-20190812154241-14fe0d1b01d4/go.mod h1:xMI15A0UPsDsEKsMN9yxemIoYk6Tm2C1GtYGdfGttqA=
 github.com/quic-go/qpack v0.6.0 h1:g7W+BMYynC1LbYLSqRt8PBg5Tgwxn214ZZR34VIOjz8=
 github.com/quic-go/qpack v0.6.0/go.mod h1:lUpLKChi8njB4ty2bFLX2x4gzDqXwUpaO1DP9qMDZII=
+github.com/reF1nd/sing-snell v0.0.0-20261203075542-b932e92962e3 h1:kpIs9ptR0/aEd3FdahcojKNgENmKx3Owz3DD6D2rozk=
+github.com/reF1nd/sing-snell v0.0.0-20261203075542-b932e92962e3/go.mod h1:9O6b0qRI/QjuycrYQVnftrRjztzHUV2qYuX6rmpDtCY=
+github.com/reF1nd/sing-tun v0.9.7-0.20261203103029-c6dc3038f166 h1:FvSTsKkPAfhBQ0z0k4aLAX1TK1IGyzTjIU+mcj7VyUo=
+github.com/reF1nd/sing-tun v0.9.7-0.20261203103029-c6dc3038f166/go.mod h1:oJMkxLEjgoJ/o9ngJiozzn7Ol/w2Vk20lEKxXtHj+08=
+github.com/rogpeppe/go-internal v1.14.1 h1:UQB4HGPB6osV0SQTLymcB4TgvyWu6ZyliaW0tI/otEQ=
+github.com/rogpeppe/go-internal v1.14.1/go.mod h1:MaRKkUm5W0goXpeCfT7UZI6fk/L7L7so1lCWt35ZSgc=
 github.com/safchain/ethtool v0.3.0 h1:gimQJpsI6sc1yIqP/y8GYgiXn/NjgvpM0RNoWLVVmP0=
 github.com/safchain/ethtool v0.3.0/go.mod h1:SA9BwrgyAqNo7M+uaL6IYbxpm5wk3L7Mm6ocLW+CJUs=
 github.com/sagernet/bbolt v0.0.0-20261124060517-2ab7bd6d2bff h1:A3yzdwayzHZ9VW0HxDGar0T0XRzNZT6GZFxVFmcOXPs=
