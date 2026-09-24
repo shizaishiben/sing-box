@@ -3,12 +3,20 @@
 package process
 
 import (
+	"context"
+	"net"
+	"net/netip"
 	"os"
 	"slices"
 	"strings"
 	"testing"
 
 	C "github.com/sagernet/sing-box/constant"
+	"github.com/sagernet/sing-box/log"
+	"github.com/sagernet/sing-tun"
+	M "github.com/sagernet/sing/common/metadata"
+
+	"github.com/stretchr/testify/require"
 )
 
 func TestFindProcessInfoByPID(t *testing.T) {
@@ -44,4 +52,56 @@ func TestFilterProcessPaths(t *testing.T) {
 	if !slices.Equal(got, input) {
 		t.Fatalf("filterProcessPaths on Linux = %v, want %v", got, input)
 	}
+}
+
+type testPackageManager struct {
+	tun.PackageManager
+	appID uint32
+}
+
+func (m testPackageManager) PackagesByID(id uint32) ([]string, bool) {
+	if id == m.appID {
+		return []string{"app.one", "app.two"}, true
+	}
+	return nil, false
+}
+
+func (m testPackageManager) SharedPackageByID(id uint32) (string, bool) {
+	return "", false
+}
+
+func TestLookupOwnerSkipsProcForNewSockets(t *testing.T) {
+	raw, err := NewSearcher(Config{
+		Logger:         log.NewNOPFactory().NewLogger("test"),
+		PackageManager: testPackageManager{appID: uint32(os.Getuid()) % 100000},
+	})
+	require.NoError(t, err)
+	defer raw.Close()
+	s := raw.(*linuxSearcher)
+	for range 8 {
+		conn, listenErr := net.ListenUDP("udp4", &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1)})
+		require.NoError(t, listenErr)
+		defer conn.Close()
+		source := M.AddrPortFromNet(conn.LocalAddr())
+		info, lookupErr := FindProcessInfoMode(s, context.Background(), "udp", source, netip.AddrPort{}, LookupOwner)
+		require.NoError(t, lookupErr)
+		require.Equal(t, []string{"app.one", "app.two"}, info.PackageNames)
+		require.Equal(t, int32(os.Getuid()), info.UserId)
+		require.Empty(t, info.ProcessPaths)
+	}
+}
+
+func TestLookupFullStillResolvesApplicationPath(t *testing.T) {
+	raw, err := NewSearcher(Config{Logger: log.NewNOPFactory().NewLogger("test"), PackageManager: testPackageManager{appID: uint32(os.Getuid()) % 100000}})
+	require.NoError(t, err)
+	defer raw.Close()
+	conn, err := net.ListenUDP("udp4", &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1)})
+	require.NoError(t, err)
+	defer conn.Close()
+	info, err := FindProcessInfoMode(raw, context.Background(), "udp", M.AddrPortFromNet(conn.LocalAddr()), netip.AddrPort{}, LookupFull)
+	require.NoError(t, err)
+	executable, err := os.Executable()
+	require.NoError(t, err)
+	require.Contains(t, info.ProcessPaths, executable)
+	require.Equal(t, []string{"app.one", "app.two"}, info.PackageNames)
 }

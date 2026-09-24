@@ -122,6 +122,18 @@ func (s *linuxSearcher) FindProcessInfo(ctx context.Context, network string, sou
 	return processInfo, nil
 }
 
+// FindProcessInfoMode implements ModeSearcher, adapting reF1nd's LookupMode
+// to the upstream FindLevel interface: LookupFull resolves executable paths,
+// LookupOwner returns UID/package attribution only (no procfs path scan;
+// callers that later need paths re-look up with LookupFull).
+func (s *linuxSearcher) FindProcessInfoMode(ctx context.Context, network string, source netip.AddrPort, destination netip.AddrPort, mode LookupMode) (*adapter.ConnectionOwner, error) {
+	level := FindLevelPath
+	if mode == LookupOwner {
+		level = FindLevelOwner
+	}
+	return s.FindProcessInfo(ctx, network, source, destination, level)
+}
+
 // Android applications are forked from zygote, so their executable is
 // app_process and identifies no application.
 func filterProcessPaths(processPaths []string) []string {
