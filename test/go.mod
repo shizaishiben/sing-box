@@ -5,12 +5,16 @@ go 1.26.11
 require github.com/sagernet/sing-box v0.0.0
 
 replace (
-	github.com/sagernet/quic-go => github.com/reF1nd/quic-go v0.66.0-sing-box-mod.1.0.20261203041424-e431e8ea17bd
+	github.com/CHIZI-0618/sing-ebpf => github.com/reF1nd/sing-ebpf v0.1.0-beta.4.0.20261207074328-1ff11bd6689d
+	github.com/sagernet/quic-go => github.com/reF1nd/quic-go v0.66.0-sing-box-mod.1.0.20261203041547-fd02a6cddbee
+	github.com/sagernet/sing => github.com/reF1nd/sing v0.9.7-0.20261206123013-0b3079199dc9
 	github.com/sagernet/sing-anytls => github.com/reF1nd/sing-anytls v0.0.0-20261203092544-35fb4d9a68e8
 	github.com/sagernet/sing-box => ../
-	github.com/sagernet/sing-quic => github.com/reF1nd/sing-quic v0.7.2-0.20261204143311-4950aa129737
+	github.com/sagernet/sing-quic => github.com/reF1nd/sing-quic v0.7.2-0.20261206123125-506084f1510d
 	github.com/sagernet/sing-snell => github.com/reF1nd/sing-snell v0.0.0-20261203075542-b932e92962e3
 	github.com/sagernet/sing-tun => github.com/reF1nd/sing-tun v0.9.7-0.20261206123335-53a891faf494
+	github.com/sagernet/tailscale => github.com/reF1nd/tailscale v1.106.3-sing-box-1.15-mod.1.0.20261204143143-ac0198eec919
+	github.com/sagernet/wireguard-go => github.com/reF1nd/wireguard-go v0.0.8-0.20261126060006-feba8217c4a5
 )
 
 require (
@@ -38,6 +42,7 @@ require (
 require (
 	filippo.io/edwards25519 v1.2.0 // indirect
 	github.com/Azure/go-ansiterm v0.0.0-20210617225240-d185dfc1b5a1 // indirect
+	github.com/CHIZI-0618/sing-ebpf v0.1.0-beta.4 // indirect
 	github.com/Microsoft/go-winio v0.6.1 // indirect
 	github.com/RyuaNerin/go-krypto v1.3.0 // indirect
 	github.com/ajg/form v1.5.1 // indirect
@@ -51,6 +56,7 @@ require (
 	github.com/caddyserver/certmagic v0.25.3-0.20260421143802-60d9d8b415d6 // indirect
 	github.com/caddyserver/zerossl v0.1.5 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
+	github.com/cilium/ebpf v0.22.1-0.20261119135504-862b60f0fc93 // indirect
 	github.com/containerd/log v0.1.0 // indirect
 	github.com/coreos/go-iptables v0.8.0 // indirect
 	github.com/coreos/go-oidc/v3 v3.17.0 // indirect
