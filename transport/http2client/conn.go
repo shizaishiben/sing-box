@@ -43,6 +43,19 @@ func (c *StreamConn) setup(reader io.ReadCloser, err error) {
 	}
 }
 
+// Done is closed once the response arrives (or fails).
+func (c *StreamConn) Done() <-chan struct{} {
+	return c.created
+}
+
+// SetupError returns the response error, if any, after Done is closed.
+func (c *StreamConn) SetupError() error {
+	<-c.created
+	c.access.Lock()
+	defer c.access.Unlock()
+	return c.err
+}
+
 func (c *StreamConn) Read(p []byte) (int, error) {
 	<-c.created
 	if c.err != nil {

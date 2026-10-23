@@ -2,10 +2,13 @@ package http
 
 import (
 	"context"
+	"errors"
 	"net"
 	"net/http"
 	"net/url"
+	"os"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/sagernet/sing-box/transport/http2client"
@@ -51,10 +54,7 @@ func roundTripHTTP2(ctx context.Context, session *http2client.Session, request *
 		if ctx.Err() != nil {
 			return nil, ctx.Err()
 		}
-		if isExtendedConnectNotSupported(err) {
-			return nil, E.Cause1(errExtendedConnectUnsupported, err)
-		}
-		return nil, E.Cause(err, "HTTP/2 CONNECT")
+		return nil, http2RoundTripError(err)
 	}
 	if response.StatusCode != http.StatusOK {
 		streamConn.Close()
@@ -68,6 +68,65 @@ func roundTripHTTP2(ctx context.Context, session *http2client.Session, request *
 // ("net/http: extended connect not supported by peer").
 func isExtendedConnectNotSupported(err error) bool {
 	return strings.Contains(err.Error(), "extended connect not supported")
+}
+
+func http2RoundTripError(err error) error {
+	if isExtendedConnectNotSupported(err) {
+		return E.Cause1(errExtendedConnectUnsupported, err)
+	}
+	return E.Cause(err, "HTTP/2 CONNECT")
+}
+
+// roundTripHTTP2FastOpen returns once the transport starts reading the request body.
+// The transport does that only after the extended CONNECT check passed and HEADERS
+// were written, so a peer without extended CONNECT still fails here and keeps the
+// HTTP/1 fallback working. The response is checked on the first read; the handshake
+// timer (started by Open) bounds how long the response may take.
+func (c *Client) roundTripHTTP2FastOpen(ctx context.Context, session *http2client.Session, request *http.Request, handshakeDeadline time.Time, handshakeTimeout time.Duration) (net.Conn, error) {
+	fallback := handshakeTimeout
+	if fallback <= 0 {
+		fallback = c.effectiveHandshakeTimeout()
+	}
+	remaining := fastOpenRemaining(ctx, handshakeDeadline, fallback)
+	if remaining <= 0 {
+		return nil, context.DeadlineExceeded
+	}
+	bodyStarted := make(chan struct{})
+	stream := session.OpenNotify(ctx, request, remaining, sync.OnceFunc(func() { close(bodyStarted) }))
+	select {
+	case <-bodyStarted:
+		return &http2FastOpenConn{StreamConn: stream}, nil
+	case <-stream.Done():
+		err := stream.SetupError()
+		stream.Close()
+		if err == nil {
+			return &http2FastOpenConn{StreamConn: stream}, nil
+		}
+		if ctx.Err() != nil {
+			return nil, ctx.Err()
+		}
+		if errors.Is(err, os.ErrDeadlineExceeded) {
+			return nil, context.DeadlineExceeded
+		}
+		return nil, http2RoundTripError(err)
+	case <-ctx.Done():
+		stream.Close()
+		return nil, ctx.Err()
+	}
+}
+
+// http2FastOpenConn maps handshake timeouts surfaced by the HTTP/2 stream to
+// context.DeadlineExceeded, matching the HTTP/1 and HTTP/3 fast open paths.
+type http2FastOpenConn struct {
+	*http2client.StreamConn
+}
+
+func (c *http2FastOpenConn) Read(p []byte) (int, error) {
+	n, err := c.StreamConn.Read(p)
+	if errors.Is(err, os.ErrDeadlineExceeded) {
+		return n, context.DeadlineExceeded
+	}
+	return n, err
 }
 
 func (c *Client) connectAndClose(ctx context.Context, conn net.Conn, destination M.Socksaddr) (net.Conn, error) {

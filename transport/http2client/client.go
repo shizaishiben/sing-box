@@ -151,6 +151,16 @@ func (c *Client) CloseIdleConnections() {
 	}
 }
 
+func (c *Client) StreamCount() int {
+	c.access.Lock()
+	defer c.access.Unlock()
+	total := 0
+	for _, session := range c.sessions {
+		total += session.streams
+	}
+	return total
+}
+
 func (c *Client) Close() error {
 	c.access.Lock()
 	defer c.access.Unlock()
@@ -162,9 +172,12 @@ func (c *Client) Close() error {
 	return nil
 }
 
-func (s *Session) newStream(ctx context.Context, request *http.Request) (*StreamConn, *http.Request) {
+func (s *Session) newStream(ctx context.Context, request *http.Request, onBodyRead func()) (*StreamConn, *http.Request) {
 	keepSession := adapter.KeepSessionFromContext(ctx)
 	requestBody, writer := pipe.Pipe()
+	if onBodyRead != nil {
+		requestBody = &notifyReadConn{Conn: requestBody, notify: sync.OnceFunc(onBodyRead)}
+	}
 	streamCtx, cancel := context.WithCancel(context.Background())
 	request.Body = requestBody
 	stream := &StreamConn{
@@ -177,8 +190,22 @@ func (s *Session) newStream(ctx context.Context, request *http.Request) (*Stream
 	return stream, request.WithContext(streamCtx)
 }
 
+// notifyReadConn invokes notify once when the transport first reads the
+// request body, i.e. after the extended CONNECT check passed and HEADERS
+// were written.
+type notifyReadConn struct {
+	net.Conn
+	notify func()
+}
+
+func (c *notifyReadConn) Read(p []byte) (int, error) {
+	n, err := c.Conn.Read(p)
+	c.notify()
+	return n, err
+}
+
 func (s *Session) RoundTrip(ctx context.Context, request *http.Request) (*StreamConn, *http.Response, error) {
-	stream, request := s.newStream(ctx, request)
+	stream, request := s.newStream(ctx, request, nil)
 	stop := context.AfterFunc(ctx, stream.cancel)
 	response, err := s.clientConn.roundTrip(request)
 	if !stop() {
@@ -196,7 +223,17 @@ func (s *Session) RoundTrip(ctx context.Context, request *http.Request) (*Stream
 }
 
 func (s *Session) Open(ctx context.Context, request *http.Request, responseTimeout time.Duration) *StreamConn {
-	stream, request := s.newStream(ctx, request)
+	return s.open(ctx, request, responseTimeout, nil)
+}
+
+// OpenNotify is Open, additionally invoking onBodyRead once when the
+// transport first reads the request body.
+func (s *Session) OpenNotify(ctx context.Context, request *http.Request, responseTimeout time.Duration, onBodyRead func()) *StreamConn {
+	return s.open(ctx, request, responseTimeout, onBodyRead)
+}
+
+func (s *Session) open(ctx context.Context, request *http.Request, responseTimeout time.Duration, onBodyRead func()) *StreamConn {
+	stream, request := s.newStream(ctx, request, onBodyRead)
 	var responseTimer *time.Timer
 	if responseTimeout != 0 {
 		responseTimer = time.AfterFunc(responseTimeout, stream.cancel)
