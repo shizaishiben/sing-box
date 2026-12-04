@@ -452,6 +452,7 @@ jobs:
           cp ../LICENSE "${DIR_NAME}"
           if [ '${{ matrix.os }}' = 'windows' ]; then
             cp sing-box "${DIR_NAME}/sing-box.exe"
+            cp ../release/sing-box.exe.manifest "${DIR_NAME}"
             zip -r "${DIR_NAME}.zip" "${DIR_NAME}"
           else
             cp sing-box "${DIR_NAME}"
@@ -647,6 +648,7 @@ jobs:
           mkdir "dist/$DIR_NAME"
           Copy-Item LICENSE "dist/$DIR_NAME"
           Copy-Item "dist/sing-box.exe" "dist/$DIR_NAME"
+          Copy-Item "release/sing-box.exe.manifest" "dist/$DIR_NAME"
           Copy-Item "dist/libcronet.dll" "dist/$DIR_NAME"
           Compress-Archive -Path "dist/$DIR_NAME" -DestinationPath "dist/$DIR_NAME.zip"
           Remove-Item -Recurse "dist/$DIR_NAME"
@@ -657,6 +659,7 @@ jobs:
           mkdir "dist/$DIR_NAME"
           Copy-Item LICENSE "dist/$DIR_NAME"
           Copy-Item "dist/sing-box.exe" "dist/$DIR_NAME"
+          Copy-Item "release/sing-box.exe.manifest" "dist/$DIR_NAME"
           Compress-Archive -Path "dist/$DIR_NAME" -DestinationPath "dist/$DIR_NAME.zip"
           Remove-Item -Recurse "dist/$DIR_NAME"
       - name: Cleanup

@@ -172,8 +172,10 @@ func TestRemoteRuleSetSaveCacheFailureDoesNotAdvanceEtag(t *testing.T) {
 
 	// Existing regular file permissions (e.g. 0640) must be preserved across atomic updates.
 	require.NoError(t, os.Chmod(unwritablePath, 0o640))
+	before, err := os.Stat(unwritablePath)
+	require.NoError(t, err)
 	require.NoError(t, ruleSet.saveCacheFile([]byte(body)))
 	info, err := os.Stat(unwritablePath)
 	require.NoError(t, err)
-	require.Equal(t, os.FileMode(0o640), info.Mode().Perm())
+	require.Equal(t, before.Mode().Perm(), info.Mode().Perm())
 }

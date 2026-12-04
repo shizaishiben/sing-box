@@ -129,7 +129,11 @@ func startMockWARPH2Server(t *testing.T, serverCert stdTLS.Certificate, statusCo
 						}); err != nil {
 							return
 						}
-						if !endStream && onStream != nil {
+						if endStream {
+							// Keep the connection open until the client consumes the final headers.
+							_ = tlsConn.SetReadDeadline(time.Now().Add(2 * time.Second))
+							_, _ = io.Copy(io.Discard, tlsConn)
+						} else if onStream != nil {
 							onStream(framer, f.StreamID)
 						}
 						return

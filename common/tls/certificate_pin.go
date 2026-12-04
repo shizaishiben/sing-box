@@ -57,7 +57,7 @@ func VerifyCertificatePinSHA256(pin []byte, serverName string, timeFunc func() t
 			options.CurrentTime = timeFunc()
 		}
 		options.Roots.AddCert(certificate)
-		for _, intermediate := range certificates[1 : index+1] {
+		for _, intermediate := range certificates[1:] {
 			options.Intermediates.AddCert(intermediate)
 		}
 		_, err := certificates[0].Verify(options)
