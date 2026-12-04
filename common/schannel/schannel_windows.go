@@ -438,6 +438,15 @@ func cipherSuiteID(name string) uint16 {
 // RemoteCertificateChain returns freshly allocated DER bytes ordered
 // leaf → intermediates.
 func (c *ClientContext) RemoteCertificateChain() ([][]byte, error) {
+	return c.remoteCertificates(false)
+}
+
+// PresentedCertificates returns the remote leaf and certificates in its peer-provided store.
+func (c *ClientContext) PresentedCertificates() ([][]byte, error) {
+	return c.remoteCertificates(true)
+}
+
+func (c *ClientContext) remoteCertificates(presentedOnly bool) ([][]byte, error) {
 	var leaf *windows.CertContext
 	status := sspiQueryContextAttributes(&c.handle, secpkgAttrRemoteCertContext, unsafe.Pointer(&leaf))
 	if status != secEOK {
@@ -448,6 +457,27 @@ func (c *ClientContext) RemoteCertificateChain() ([][]byte, error) {
 	}
 	defer windows.CertFreeCertificateContext(leaf)
 
+	if presentedOnly {
+		chain := [][]byte{certContextDER(leaf)}
+		if leaf.Store == 0 {
+			return chain, nil
+		}
+		var cert *windows.CertContext
+		for {
+			var err error
+			cert, err = windows.CertEnumCertificatesInStore(leaf.Store, cert)
+			if err == syscall.Errno(uint32(windows.CRYPT_E_NOT_FOUND)) {
+				return chain, nil
+			}
+			if err != nil {
+				return nil, err
+			}
+			der := certContextDER(cert)
+			if !bytes.Equal(der, chain[0]) {
+				chain = append(chain, der)
+			}
+		}
+	}
 	chain, err := buildCertChainDER(leaf)
 	if err != nil {
 		return [][]byte{certContextDER(leaf)}, nil

@@ -11,6 +11,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"net/http"
 	"net/url"
 	"os"
@@ -26,6 +27,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/sagernet/sing-box/adapter"
+	"github.com/sagernet/sing-box/common/rootedfile"
 	"github.com/sagernet/sing-box/experimental/locale"
 	E "github.com/sagernet/sing/common/exceptions"
 	"github.com/sagernet/sing/common/logger"
@@ -165,21 +167,21 @@ func newTaildropManager(ctx context.Context, logger logger.ContextLogger, tag st
 }
 
 func (m *taildropManager) readDirectory() ([]os.DirEntry, error) {
-	root, err := filemanager.OpenRoot(m.ctx, m.directory)
+	root, err := rootedfile.OpenRoot(m.ctx, m.directory)
 	if err != nil {
 		return nil, err
 	}
 	defer root.Close()
-	return root.ReadDir(".")
+	return fs.ReadDir(root.FS(), ".")
 }
 
 func (m *taildropManager) start() {
-	root, err := filemanager.OpenRoot(m.ctx, m.directory)
+	root, err := rootedfile.OpenRoot(m.ctx, m.directory)
 	if err != nil {
 		return
 	}
 	defer root.Close()
-	entries, err := root.ReadDir(".")
+	entries, err := fs.ReadDir(root.FS(), ".")
 	if err != nil {
 		return
 	}
@@ -280,7 +282,7 @@ func (m *taildropManager) deleteExpired(name string) {
 		m.scheduleDelete(name, taildropDeleteDelay)
 		return
 	}
-	root, err := filemanager.OpenRoot(m.ctx, m.directory)
+	root, err := rootedfile.OpenRoot(m.ctx, m.directory)
 	if err != nil {
 		if !os.IsNotExist(err) {
 			m.scheduleDelete(name, taildropDeleteDelay)
@@ -442,7 +444,7 @@ func (m *taildropManager) putFile(senderID string, senderName string, baseName s
 		m.scheduleDelete(partialName, taildropDeleteDelay)
 		return E.Cause(err, "taildrop: create directory")
 	}
-	root, err := filemanager.OpenRoot(m.ctx, m.directory)
+	root, err := rootedfile.OpenRoot(m.ctx, m.directory)
 	if err != nil {
 		m.scheduleDelete(partialName, taildropDeleteDelay)
 		return E.Cause(err, "taildrop: open directory")
@@ -526,7 +528,7 @@ func (m *taildropManager) putFile(senderID string, senderName string, baseName s
 	return nil
 }
 
-func (m *taildropManager) renamePartial(root *filemanager.Root, partialName string, baseName string) (string, error) {
+func (m *taildropManager) renamePartial(root *rootedfile.Root, partialName string, baseName string) (string, error) {
 	partialInfo, err := root.Stat(partialName)
 	if err != nil {
 		return "", E.Cause(err, "taildrop: stat partial file")
@@ -563,7 +565,7 @@ func (m *taildropManager) renamePartial(root *filemanager.Root, partialName stri
 	return "", E.New("taildrop: too many rename attempts for ", baseName)
 }
 
-func filesIdentical(root *filemanager.Root, leftName string, rightName string, leftSize int64) (bool, error) {
+func filesIdentical(root *rootedfile.Root, leftName string, rightName string, leftSize int64) (bool, error) {
 	rightInfo, err := root.Stat(rightName)
 	if err != nil {
 		return false, err
@@ -582,7 +584,7 @@ func filesIdentical(root *filemanager.Root, leftName string, rightName string, l
 	return leftSum == rightSum, nil
 }
 
-func fileChecksum(root *filemanager.Root, name string) ([sha256.Size]byte, error) {
+func fileChecksum(root *rootedfile.Root, name string) ([sha256.Size]byte, error) {
 	var sum [sha256.Size]byte
 	file, err := root.Open(name)
 	if err != nil {
@@ -793,7 +795,7 @@ func (m *taildropManager) openFile(baseName string) (io.ReadCloser, int64, error
 	if err != nil {
 		return nil, 0, err
 	}
-	root, err := filemanager.OpenRoot(m.ctx, m.directory)
+	root, err := rootedfile.OpenRoot(m.ctx, m.directory)
 	if err != nil {
 		return nil, 0, err
 	}
@@ -819,7 +821,7 @@ func (m *taildropManager) deleteFile(baseName string) error {
 	if err != nil {
 		return err
 	}
-	root, err := filemanager.OpenRoot(m.ctx, m.directory)
+	root, err := rootedfile.OpenRoot(m.ctx, m.directory)
 	if err != nil {
 		return E.Cause(err, "taildrop: delete received file")
 	}
@@ -974,7 +976,7 @@ func (m *taildropManager) writePartialChecksums(w http.ResponseWriter, senderID 
 		return
 	}
 	var file *os.File
-	root, err := filemanager.OpenRoot(m.ctx, m.directory)
+	root, err := rootedfile.OpenRoot(m.ctx, m.directory)
 	if err == nil {
 		file, err = root.Open(baseName + "." + senderID + taildropPartialSuffix)
 		root.Close()

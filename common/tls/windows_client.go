@@ -94,7 +94,7 @@ func (c *windowsClientConfig) ClientHandshake(ctx context.Context, conn net.Conn
 	if err != nil {
 		return nil, err
 	}
-	state, rawCerts, err := buildConnectionState(c.serverName, client)
+	state, rawCerts, err := c.buildConnectionState(client)
 	if err != nil {
 		return nil, err
 	}
@@ -246,7 +246,7 @@ func isTimeoutError(err error) bool {
 	return errors.As(err, &netErr) && netErr.Timeout()
 }
 
-func buildConnectionState(serverName string, client *schannel.ClientContext) (tls.ConnectionState, [][]byte, error) {
+func (c *windowsClientConfig) buildConnectionState(client *schannel.ClientContext) (tls.ConnectionState, [][]byte, error) {
 	version, cipherSuite, err := client.ConnectionInfo()
 	if err != nil {
 		return tls.ConnectionState{}, nil, err
@@ -255,7 +255,12 @@ func buildConnectionState(serverName string, client *schannel.ClientContext) (tl
 	if err != nil {
 		return tls.ConnectionState{}, nil, err
 	}
-	rawCerts, err := client.RemoteCertificateChain()
+	var rawCerts [][]byte
+	if len(c.certificatePinSHA256) > 0 {
+		rawCerts, err = client.PresentedCertificates()
+	} else {
+		rawCerts, err = client.RemoteCertificateChain()
+	}
 	if err != nil {
 		return tls.ConnectionState{}, nil, err
 	}
@@ -272,7 +277,7 @@ func buildConnectionState(serverName string, client *schannel.ClientContext) (tl
 		HandshakeComplete:  true,
 		CipherSuite:        cipherSuite,
 		NegotiatedProtocol: alpn,
-		ServerName:         serverName,
+		ServerName:         c.serverName,
 		PeerCertificates:   peerCertificates,
 	}, rawCerts, nil
 }
