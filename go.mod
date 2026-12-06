@@ -86,7 +86,7 @@ require (
 
 require github.com/cilium/ebpf v0.22.1-0.20261119135504-862b60f0fc93 // indirect
 
-replace github.com/CHIZI-0618/sing-ebpf => github.com/shizaishiben/sing-ebpf v0.1.0-beta.4.0.20261207074328-1ff11bd6689d
+replace github.com/CHIZI-0618/sing-ebpf => github.com/shizaishiben/sing-ebpf v0.1.0-beta.4.0.20261208161833-5b439298d3f6
 
 replace github.com/sagernet/sing-tun => github.com/shizaishiben/sing-tun v0.9.7-0.20261211062409-f3482de07e7f
 

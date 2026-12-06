@@ -4,7 +4,7 @@ go 1.26.11
 
 require github.com/sagernet/sing-box v0.0.0
 
-replace github.com/CHIZI-0618/sing-ebpf => github.com/shizaishiben/sing-ebpf v0.1.0-beta.4.0.20261207074328-1ff11bd6689d
+replace github.com/CHIZI-0618/sing-ebpf => github.com/shizaishiben/sing-ebpf v0.1.0-beta.4.0.20261208161833-5b439298d3f6
 
 replace github.com/sagernet/sing-tun => github.com/shizaishiben/sing-tun v0.9.7-0.20261211062409-f3482de07e7f
 
