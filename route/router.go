@@ -270,6 +270,9 @@ func (r *Router) Start(stage adapter.StartStage, scope *adapter.Scope) error {
 		for _, ruleSet := range r.ruleSets {
 			ruleSet.RegisterCallback(func(adapter.RuleSet) {
 				r.updateRuleSetFindProcessLevel()
+				if updater, ok := r.network.(interface{ UpdateRuleSets([]adapter.RuleSet) }); ok {
+					updater.UpdateRuleSets(r.ruleSets)
+				}
 			})
 		}
 		r.updateRuleSetFindProcessLevel()
