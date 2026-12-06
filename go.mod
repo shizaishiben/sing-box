@@ -207,18 +207,18 @@ require (
 	zombiezen.com/go/capnproto2 v2.18.2+incompatible // indirect
 )
 
-replace github.com/sagernet/sing-tun => github.com/reF1nd/sing-tun v0.9.7-0.20261203075605-535ac0f1897b
+replace github.com/sagernet/sing-tun => github.com/shizaishiben/sing-tun v0.9.7-0.20261204165556-bc2b595c8ac9
 
-replace github.com/sagernet/sing-anytls => github.com/reF1nd/sing-anytls v0.0.0-20261203092544-35fb4d9a68e8
+replace github.com/sagernet/sing-anytls => github.com/shizaishiben/sing-anytls v0.0.0-20261203092544-35fb4d9a68e8
 
-replace github.com/sagernet/sing-snell => github.com/reF1nd/sing-snell v0.0.0-20261203075542-b932e92962e3
+replace github.com/sagernet/sing-snell => github.com/shizaishiben/sing-snell v0.0.0-20261203075542-b932e92962e3
 
-replace github.com/sagernet/quic-go => github.com/reF1nd/quic-go v0.66.0-sing-box-mod.1.0.20261204084827-0069fddb164f
+replace github.com/sagernet/quic-go => github.com/shizaishiben/quic-go v0.66.0-sing-box-mod.1.0.20261204084827-0069fddb164f
 
-replace github.com/sagernet/sing-quic => github.com/reF1nd/sing-quic v0.7.2-0.20261204143345-773b81dd5992
+replace github.com/sagernet/sing-quic => github.com/shizaishiben/sing-quic v0.7.2-0.20261204143345-773b81dd5992
 
-replace github.com/sagernet/sing => github.com/reF1nd/sing v0.9.7-0.20261204143236-8da2af0c7330
+replace github.com/sagernet/sing => github.com/shizaishiben/sing v0.9.7-0.20261206062444-74e20236026e
 
-replace github.com/sagernet/tailscale => github.com/reF1nd/tailscale v1.106.3-sing-box-1.15-mod.1.0.20261204143253-d8e0fd9281c1
+replace github.com/sagernet/tailscale => github.com/shizaishiben/tailscale v1.106.3-sing-box-1.15-mod.1.0.20261204143253-d8e0fd9281c1
 
-replace github.com/sagernet/wireguard-go => github.com/reF1nd/wireguard-go v0.0.8-0.20261126060006-feba8217c4a5
+replace github.com/sagernet/wireguard-go => github.com/shizaishiben/wireguard-go v0.0.8-0.20261126060006-feba8217c4a5

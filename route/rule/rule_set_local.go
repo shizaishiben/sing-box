@@ -81,6 +81,15 @@ func (s *LocalRuleSet) StartContext(ctx context.Context, startContext *adapter.H
 	return nil
 }
 
+func (s *LocalRuleSet) updateOnce() {
+	err := s.reloadFile(s.path)
+	if err != nil {
+		s.logger.ErrorContext(log.ContextWithNewID(context.Background()), E.Cause(err, "reload rule-set ", s.tag))
+	} else {
+		s.Cleanup()
+	}
+}
+
 func (s *LocalRuleSet) reloadFile(path string) error {
 	file, err := filemanager.Open(s.ctx, path)
 	if err != nil {
