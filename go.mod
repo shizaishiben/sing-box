@@ -207,7 +207,7 @@ require (
 	zombiezen.com/go/capnproto2 v2.18.2+incompatible // indirect
 )
 
-replace github.com/sagernet/sing-tun => github.com/shizaishiben/sing-tun v0.9.7-0.20261204165556-bc2b595c8ac9
+replace github.com/sagernet/sing-tun => github.com/shizaishiben/sing-tun v0.9.7-0.20261206071127-878bd1d2c791
 
 replace github.com/sagernet/sing-anytls => github.com/shizaishiben/sing-anytls v0.0.0-20261203092544-35fb4d9a68e8
 
