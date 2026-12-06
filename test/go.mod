@@ -5,14 +5,14 @@ go 1.26.0
 require github.com/sagernet/sing-box v0.0.0
 
 replace (
-	github.com/CHIZI-0618/sing-ebpf => github.com/reF1nd/sing-ebpf v0.1.0-beta.3.0.20261203102720-0c9bbaf40802
-	github.com/anytls/sing-anytls => github.com/reF1nd/sing-anytls-old v0.0.14-0.20261009171641-358fdab236d2
-	github.com/sagernet/quic-go => github.com/reF1nd/quic-go v0.61.0-sing-box-mod.16.0.20261203102705-dbe82d0ff22f
-	github.com/sagernet/sing => github.com/reF1nd/sing v0.9.7-0.20261203102656-2c02c915a897
+	github.com/CHIZI-0618/sing-ebpf => github.com/shizaishiben/sing-ebpf v0.1.0-beta.3.0.20261203102720-0c9bbaf40802
+	github.com/anytls/sing-anytls => github.com/shizaishiben/sing-anytls-old v0.0.14-0.20261009171641-358fdab236d2
+	github.com/sagernet/quic-go => github.com/shizaishiben/quic-go v0.61.0-sing-box-mod.16.0.20261203102705-dbe82d0ff22f
+	github.com/sagernet/sing => github.com/shizaishiben/sing v0.9.7-0.20261206062433-d1cf55a339dd
 	github.com/sagernet/sing-box => ../
-	github.com/sagernet/sing-quic => github.com/reF1nd/sing-quic v0.7.2-0.20261203102804-03b958356e78
-	github.com/sagernet/sing-snell => github.com/reF1nd/sing-snell v0.0.0-20261203075542-b932e92962e3
-	github.com/sagernet/sing-tun => github.com/reF1nd/sing-tun v0.9.7-0.20261203103029-c6dc3038f166
+	github.com/sagernet/sing-quic => github.com/shizaishiben/sing-quic v0.7.2-0.20261204164736-aee5c584ef03
+	github.com/sagernet/sing-snell => github.com/shizaishiben/sing-snell v0.0.0-20261203075542-b932e92962e3
+	github.com/sagernet/sing-tun => github.com/shizaishiben/sing-tun v0.9.7-0.20261206063438-ec6ad9ff4f69
 )
 
 require (
@@ -223,6 +223,7 @@ require (
 	google.golang.org/genproto/googleapis/rpc v0.0.0-20251202230838-ff82c1b0f217 // indirect
 	google.golang.org/grpc v1.79.1 // indirect
 	google.golang.org/protobuf v1.36.11 // indirect
+	gopkg.in/yaml.v3 v3.0.1 // indirect
 	gotest.tools/v3 v3.5.1 // indirect
 	lukechampine.com/blake3 v1.3.0 // indirect
 	zombiezen.com/go/capnproto2 v2.18.2+incompatible // indirect
