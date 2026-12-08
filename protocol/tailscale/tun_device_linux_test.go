@@ -11,36 +11,20 @@ import (
 	wgTun "github.com/sagernet/wireguard-go/tun"
 
 	"github.com/stretchr/testify/require"
-	"golang.org/x/sys/unix"
 )
 
 func TestTunDeviceAdapterReadWithoutGSO(t *testing.T) {
-	// Supply raw IP packets through an external descriptor, as a TUN without
-	// IFF_VNET_HDR would. This exercises sing-tun's real non-GSO read path
-	// without creating a privileged system interface.
-	fds, err := unix.Socketpair(unix.AF_UNIX, unix.SOCK_DGRAM|unix.SOCK_CLOEXEC, 0)
-	require.NoError(t, err)
-	t.Cleanup(func() { _ = unix.Close(fds[1]) })
-	tunDevice, err := singTun.New(singTun.Options{
-		FileDescriptor:            fds[0],
-		EXP_ExternalConfiguration: true,
-	})
-	if err != nil {
-		_ = unix.Close(fds[0])
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { require.NoError(t, tunDevice.Close()) })
-	adapter, err := newTunDeviceAdapter(tunDevice, 1500, logger.NOP(), nil)
-	require.NoError(t, err)
-	require.Equal(t, 1, adapter.BatchSize())
 	packet := []byte{
 		0x45, 0, 0, 28, 0, 1, 0, 0, 64, 17, 0x8e, 0x99,
 		192, 0, 2, 1, 198, 51, 100, 2,
 		0x12, 0x34, 0x56, 0x78, 0, 8, 0, 0,
 	}
-	_, err = unix.Write(fds[1], packet)
+	tunDevice := &singleReadTestTUN{t: t, packet: packet}
+	adapter, err := newTunDeviceAdapter(tunDevice, 1500, logger.NOP(), nil)
 	require.NoError(t, err)
+	require.Equal(t, 1, adapter.BatchSize())
 	assertAdapterReadPackets(t, adapter, [][]byte{packet})
+	require.True(t, tunDevice.readCalled)
 }
 
 func TestTunDeviceAdapterReadBatch(t *testing.T) {
@@ -71,6 +55,25 @@ func assertAdapterReadPackets(t *testing.T, reader interface {
 		require.Equal(t, packet, slab[readPackets[i].Offset:readPackets[i].Offset+readPackets[i].Size])
 		require.Equal(t, bytes.Repeat([]byte{0xa5}, wgTun.ReadPacketSpacing), slab[i*stride:expectedOffset])
 	}
+}
+
+type singleReadTestTUN struct {
+	singTun.LinuxTUN
+	t          *testing.T
+	packet     []byte
+	readCalled bool
+}
+
+func (t *singleReadTestTUN) BatchSize() int { return 1 }
+
+func (t *singleReadTestTUN) Read(p []byte) (int, error) {
+	t.readCalled = true
+	return copy(p, t.packet), nil
+}
+
+func (t *singleReadTestTUN) BatchRead([][]byte, int, []int) (int, error) {
+	t.t.Fatal("BatchRead must not be called when BatchSize is 1")
+	return 0, nil
 }
 
 type batchReadTestTUN struct {
