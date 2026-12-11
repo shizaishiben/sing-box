@@ -193,13 +193,9 @@ jobs:
           git -C ~/cronet-go checkout FETCH_HEAD
           git -C ~/cronet-go submodule update --init --recursive --depth=1
 
-      - name: Use OpenWrt mirror for musl toolchain
+      - name: Patch OpenWrt toolchain download
         if: matrix.naive && matrix.variant == 'musl'
-        run: |
-          sed -i \
-            -e 's#https://downloads.openwrt.org/#https://mirrors.tuna.tsinghua.edu.cn/openwrt/#' \
-            -e 's#curl \$SDK_URL#curl -fL --retry 5 --retry-delay 15 --retry-all-errors $SDK_URL#' \
-            ~/cronet-go/naiveproxy/src/get-openwrt.sh
+        run: git -C ~/cronet-go/naiveproxy apply < .github/cronet_get_openwrt.patch
 
       - name: Regenerate Debian keyring
         if: matrix.naive && matrix.variant != 'purego'
@@ -208,17 +204,6 @@ jobs:
           rm -f ~/cronet-go/naiveproxy/src/build/linux/sysroot_scripts/keyring.gpg
           cd ~/cronet-go
           GPG_TTY=/dev/null ./naiveproxy/src/build/linux/sysroot_scripts/generate_keyring.sh
-      - name: Cache Chromium toolchain
-        if: matrix.naive && matrix.variant != 'purego'
-        uses: actions/cache@v5
-        with:
-          path: |
-            ~/cronet-go/naiveproxy/src/third_party/llvm-build
-            ~/cronet-go/naiveproxy/src/gn/out
-            ~/cronet-go/naiveproxy/src/out/sysroot-build
-            ~/cronet-go/naiveproxy/src/build/linux/*-sysroot
-          key: all-cronet-v1-${{ runner.os }}-${{ runner.arch }}-${{ matrix.goarch }}-${{ matrix.variant }}-${{ hashFiles('.github/CRONET_GO_VERSION') }}
-
       - name: Download Chromium toolchain
         if: matrix.naive && matrix.variant != 'purego'
         run: |
@@ -376,7 +361,7 @@ jobs:
           if [[ "${{ matrix.legacy_osx }}" != "true" ]]; then
             TAGS="$(cat release/DEFAULT_BUILD_TAGS),with_grpc,with_v2ray_api,with_embedded_tor,with_ebpf"
           else
-            TAGS="$(cat release/DEFAULT_BUILD_TAGS_OTHERS),with_grpc,with_v2ray_api,with_embedded_tor,with_ebpf"
+            TAGS="$(sed 's/,with_usbip//' release/DEFAULT_BUILD_TAGS_OTHERS),with_grpc,with_v2ray_api,with_embedded_tor,with_ebpf"
           fi
           echo "BUILD_TAGS=${TAGS}" >> "${GITHUB_ENV}"
       - name: Set shared ldflags
@@ -537,7 +522,7 @@ jobs:
       - name: Build
         run: |
           set -xeuo pipefail
-          TAGS="$(cat release/DEFAULT_BUILD_TAGS_OTHERS),${EXTRA_BUILD_TAGS}"
+          TAGS="$(sed 's/,with_usbip//' release/DEFAULT_BUILD_TAGS_OTHERS),${EXTRA_BUILD_TAGS}"
           LDFLAGS_SHARED=$(cat release/LDFLAGS)
           mkdir -p dist
           go build -v -trimpath -o dist/sing-box.exe -tags "$TAGS" \
@@ -998,16 +983,6 @@ jobs:
           rm -f ~/cronet-go/naiveproxy/src/build/linux/sysroot_scripts/keyring.gpg
           cd ~/cronet-go
           GPG_TTY=/dev/null ./naiveproxy/src/build/linux/sysroot_scripts/generate_keyring.sh
-      - name: Cache Chromium toolchain
-        uses: actions/cache@v5
-        with:
-          path: |
-            ~/cronet-go/naiveproxy/src/third_party/llvm-build
-            ~/cronet-go/naiveproxy/src/gn/out
-            ~/cronet-go/naiveproxy/src/out/sysroot-build
-            ~/cronet-go/naiveproxy/src/build/linux/*-sysroot
-          key: all-cronet-v1-${{ runner.os }}-${{ runner.arch }}-${{ matrix.go_arch }}-glibc-${{ hashFiles('sing-box/.github/CRONET_GO_VERSION') }}
-
       - name: Download Chromium toolchain
         run: |
           set -xeuo pipefail
