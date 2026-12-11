@@ -4,18 +4,16 @@ go 1.26.11
 
 require github.com/sagernet/sing-box v0.0.0
 
-replace (
-	github.com/CHIZI-0618/sing-ebpf => github.com/reF1nd/sing-ebpf v0.1.0-beta.4.0.20261207074328-1ff11bd6689d
-	github.com/sagernet/quic-go => github.com/reF1nd/quic-go v0.66.0-sing-box-mod.1.0.20261204084827-0069fddb164f
-	github.com/sagernet/sing => github.com/reF1nd/sing v0.9.7-0.20261206123019-d77c46804c5b
-	github.com/sagernet/sing-anytls => github.com/reF1nd/sing-anytls v0.0.0-20261203092544-35fb4d9a68e8
-	github.com/sagernet/sing-box => ../
-	github.com/sagernet/sing-quic => github.com/reF1nd/sing-quic v0.7.2-0.20261206123143-405ebd5fad3b
-	github.com/sagernet/sing-snell => github.com/reF1nd/sing-snell v0.0.0-20261203075542-b932e92962e3
-	github.com/sagernet/sing-tun => github.com/reF1nd/sing-tun v0.9.7-0.20261206123335-53a891faf494
-	github.com/sagernet/tailscale => github.com/reF1nd/tailscale v1.106.3-sing-box-1.15-mod.1.0.20261204143253-d8e0fd9281c1
-	github.com/sagernet/wireguard-go => github.com/reF1nd/wireguard-go v0.0.8-0.20261126060006-feba8217c4a5
-)
+replace github.com/CHIZI-0618/sing-ebpf => github.com/shizaishiben/sing-ebpf v0.1.0-beta.4.0.20261207074328-1ff11bd6689d
+replace github.com/sagernet/sing-tun => github.com/shizaishiben/sing-tun v0.9.7-0.20261211040034-7e97ba6b0a23
+replace github.com/sagernet/sing-anytls => github.com/shizaishiben/sing-anytls v0.0.0-20261203092544-35fb4d9a68e8
+replace github.com/sagernet/sing-snell => github.com/shizaishiben/sing-snell v0.0.0-20261203075542-b932e92962e3
+replace github.com/sagernet/quic-go => github.com/shizaishiben/quic-go v0.66.0-sing-box-mod.1.0.20261204084827-0069fddb164f
+replace github.com/sagernet/sing-quic => github.com/shizaishiben/sing-quic v0.7.2-0.20261211040038-fd532d480bbf
+replace github.com/sagernet/sing => github.com/shizaishiben/sing v0.9.7-0.20261211040017-db928f1c3054
+replace github.com/sagernet/tailscale => github.com/shizaishiben/tailscale v1.106.3-sing-box-1.15-mod.1.0.20261204143253-d8e0fd9281c1
+replace github.com/sagernet/wireguard-go => github.com/shizaishiben/wireguard-go v0.0.8-0.20261126060006-feba8217c4a5
+replace github.com/sagernet/sing-box => ../
 
 require (
 	github.com/coder/websocket v1.8.15
