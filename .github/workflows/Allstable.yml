@@ -859,7 +859,7 @@ jobs:
       - name: Decode Keystore
         run: |
           set -euo pipefail
-          printf '%s' "$RELEASE_KEYSTORE_FILE" | base64 -d > sing-box-for-android/app/release.keystore
+          printf '%s' "$RELEASE_KEYSTORE_FILE" | base64 -di > sing-box-for-android/app/release.keystore
         env:
           RELEASE_KEYSTORE_FILE: ${{ secrets.SIGN_KEY }}
 
