@@ -1504,6 +1504,7 @@ jobs:
           tag_name: v${{ env.VERSION }}
           target_commitish: ${{ github.sha }}
           name: ${{ env.VERSION }}
+          prerelease: false
           body: |
             Build time: ${{ env.DATE }}
             Commit: ${{ github.sha }}
