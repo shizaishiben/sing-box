@@ -1764,9 +1764,6 @@ jobs:
         run: |
           import hashlib
           import os
-          import shutil
-          import tarfile
-          import zipfile
           from pathlib import Path
 
           source = Path("release-inputs")
@@ -1787,40 +1784,23 @@ jobs:
               if not files or any(p.stat().st_size == 0 for p in files):
                   raise SystemExit(f"Empty artifact or file: {group.name}")
 
-              if not group.name.startswith("binary-"):
-                  # APK（含 SFA-version-metadata.json）、安装包保留原文件名；
-                  # metadata 每个 variant 都有一份，内容相同则只留一份
+              if group.name.startswith("binary-"):
+                  # build_cli 已把核心程序打包成 sing-box-<version>-<platform>-<arch>.tar.gz/.zip，
+                  # artifact 里是压缩包而不是裸 sing-box，保留原文件名，不要二次打包
                   for file in files:
-                      target = output / file.name
-                      if target.exists():
-                          if target.read_bytes() == file.read_bytes():
-                              continue
-                          raise SystemExit(f"Duplicate Release asset name: {file.name}")
-                      file.rename(destination(file.name))
-                  continue
+                      if not (file.name.startswith(f"sing-box-{os.environ['VERSION']}-")
+                              and (file.name.endswith(".tar.gz") or file.name.endswith(".zip"))):
+                          raise SystemExit(f"Unexpected CLI artifact file: {group.name}/{file.name}")
 
-              # 核心程序和依赖库一起打包：binary-<platform>-<arch...> -> sing-box-<version>-<platform>-<arch...>
-              rest = group.name.removeprefix("binary-")
-              platform = rest.split("-", 1)[0]
-              asset_name = f"sing-box-{os.environ['VERSION']}-{rest.removesuffix('-purego')}"
-              windows = platform == "windows"
-              binary = group / ("sing-box.exe" if windows else "sing-box")
-              if not binary.is_file():
-                  raise SystemExit(f"Missing executable: {binary}")
-              if windows:
-                  with zipfile.ZipFile(destination(asset_name + ".zip"), "x", zipfile.ZIP_DEFLATED) as archive:
-                      for file in files:
-                          archive.write(file, Path(asset_name) / file.relative_to(group))
-              else:
-                  # Artifact 传输不保留 UNIX 执行位，在 tar 头中恢复权限
-                  def executable_mode(member):
-                      if member.name == f"{asset_name}/sing-box":
-                          member.mode = 0o755
-                      return member
-
-                  with tarfile.open(destination(asset_name + ".tar.gz"), "x:gz", compresslevel=6) as archive:
-                      archive.add(group, arcname=asset_name, filter=executable_mode)
-              shutil.rmtree(group)
+              # APK（含 SFA-version-metadata.json）、安装包、CLI 压缩包都保留原文件名；
+              # metadata 每个 variant 都有一份，内容相同则只留一份，内容不同才报错
+              for file in files:
+                  target = output / file.name
+                  if target.exists():
+                      if target.read_bytes() == file.read_bytes():
+                          continue
+                      raise SystemExit(f"Duplicate Release asset name: {file.name}")
+                  file.rename(destination(file.name))
 
           assets = sorted(output.iterdir())
           if not assets:
