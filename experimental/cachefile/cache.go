@@ -26,7 +26,7 @@ var (
 	bucketMode             = []byte("clash_mode")
 	bucketRuleSet          = []byte("rule_set")
 	bucketExternalUI       = []byte("external_ui")
-	bucketBranch           = []byte("ref1nd")
+	bucketBranch           = []byte("xuzhimo")
 	bucketOutboundProvider = []byte("outbound_provider")
 
 	bucketNameList = []string{
