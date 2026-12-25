@@ -886,7 +886,7 @@ jobs:
       - name: Decode Keystore
         run: |
           set -euo pipefail
-          printf '%s' "$RELEASE_KEYSTORE_FILE" | base64 -d > sing-box-for-android/app/release.keystore
+          printf '%s' "$RELEASE_KEYSTORE_FILE" | base64 -di > sing-box-for-android/app/release.keystore
         env:
           RELEASE_KEYSTORE_FILE: ${{ secrets.SIGN_KEY }}
 
@@ -1788,8 +1788,14 @@ jobs:
                   raise SystemExit(f"Empty artifact or file: {group.name}")
 
               if not group.name.startswith("binary-"):
-                  # APK（含 SFA-version-metadata.json）、安装包保留原文件名
+                  # APK（含 SFA-version-metadata.json）、安装包保留原文件名；
+                  # metadata 每个 variant 都有一份，内容相同则只留一份
                   for file in files:
+                      target = output / file.name
+                      if target.exists():
+                          if target.read_bytes() == file.read_bytes():
+                              continue
+                          raise SystemExit(f"Duplicate Release asset name: {file.name}")
                       file.rename(destination(file.name))
                   continue
 
