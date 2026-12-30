@@ -1,4 +1,4 @@
-name: Build All and Release (stable)
+name: Release stable (me)
 
 on:
   workflow_dispatch:
@@ -16,7 +16,12 @@ on:
           - reF1nd-stable
           - reF1nd-testing
       build_cli:
-        description: 'Build CLI'
+        description: 'Build CLI (non-Darwin)'
+        required: false
+        type: boolean
+        default: true
+      build_darwin:
+        description: 'Build Darwin CLI'
         required: false
         type: boolean
         default: true
@@ -50,6 +55,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       source_sha: ${{ steps.source.outputs.source_sha }}
+      cli_matrix: ${{ steps.cli_matrix.outputs.matrix }}
     steps:
       - name: Checkout sing-box
         uses: actions/checkout@v6
@@ -71,8 +77,23 @@ jobs:
         env:
           INPUT_VERSION: ${{ inputs.version }}
 
+      - name: Build CLI matrix
+        id: cli_matrix
+        env:
+          BUILD_CLI: ${{ inputs.build_cli }}
+          BUILD_DARWIN: ${{ inputs.build_darwin }}
+        run: |
+          python3 - <<'PYEOF'
+          import json, os
+          entries = json.loads(r'''[{"platform": "linux", "arch": "arm64", "os": "ubuntu-26.04", "goos": "linux", "goarch": "arm64", "goamd64": "", "binary": "sing-box", "variant": "purego", "artifact_name": "binary-linux-arm64-purego", "naive": true}, {"platform": "linux", "arch": "arm64", "os": "ubuntu-26.04", "goos": "linux", "goarch": "arm64", "goamd64": "", "binary": "sing-box", "variant": "glibc", "artifact_name": "binary-linux-arm64-glibc", "cgo": "1", "naive": true}, {"platform": "linux", "arch": "arm64", "os": "ubuntu-26.04", "goos": "linux", "goarch": "arm64", "goamd64": "", "binary": "sing-box", "variant": "musl", "artifact_name": "binary-linux-arm64-musl", "cgo": "1", "naive": true}, {"platform": "linux", "arch": "amd64", "os": "ubuntu-26.04", "goos": "linux", "goarch": "amd64", "goamd64": "v1", "binary": "sing-box", "variant": "purego", "artifact_name": "binary-linux-amd64-purego", "naive": true}, {"platform": "linux", "arch": "amd64", "os": "ubuntu-26.04", "goos": "linux", "goarch": "amd64", "goamd64": "v1", "binary": "sing-box", "variant": "glibc", "artifact_name": "binary-linux-amd64-glibc", "cgo": "1", "naive": true}, {"platform": "linux", "arch": "amd64", "os": "ubuntu-26.04", "goos": "linux", "goarch": "amd64", "goamd64": "v1", "binary": "sing-box", "variant": "musl", "artifact_name": "binary-linux-amd64-musl", "cgo": "1", "naive": true}, {"platform": "linux", "arch": "amd64v3", "os": "ubuntu-26.04", "goos": "linux", "goarch": "amd64", "goamd64": "v3", "binary": "sing-box", "variant": "purego", "artifact_name": "binary-linux-amd64v3-purego", "naive": true}, {"platform": "linux", "arch": "amd64v3", "os": "ubuntu-26.04", "goos": "linux", "goarch": "amd64", "goamd64": "v3", "binary": "sing-box", "variant": "glibc", "artifact_name": "binary-linux-amd64v3-glibc", "cgo": "1", "naive": true}, {"platform": "linux", "arch": "amd64v3", "os": "ubuntu-26.04", "goos": "linux", "goarch": "amd64", "goamd64": "v3", "binary": "sing-box", "variant": "musl", "artifact_name": "binary-linux-amd64v3-musl", "cgo": "1", "naive": true}, {"platform": "windows", "arch": "arm64", "os": "windows-latest", "goos": "windows", "goarch": "arm64", "goamd64": "", "binary": "sing-box.exe", "variant": "purego", "artifact_name": "binary-windows-arm64", "naive": true}, {"platform": "windows", "arch": "amd64", "os": "windows-latest", "goos": "windows", "goarch": "amd64", "goamd64": "v1", "binary": "sing-box.exe", "variant": "purego", "artifact_name": "binary-windows-amd64", "naive": true}, {"platform": "windows", "arch": "amd64v3", "os": "windows-latest", "goos": "windows", "goarch": "amd64", "goamd64": "v3", "binary": "sing-box.exe", "variant": "purego", "artifact_name": "binary-windows-amd64v3", "naive": true}, {"platform": "windows", "arch": "amd64", "os": "ubuntu-26.04", "goos": "windows", "goarch": "amd64", "goamd64": "v1", "binary": "sing-box.exe", "artifact_name": "binary-windows-amd64-legacy-windows-7", "legacy_win7": true, "legacy_name": "windows-7", "naive": false}, {"platform": "windows", "arch": 386, "os": "ubuntu-26.04", "goos": "windows", "goarch": 386, "goamd64": "", "binary": "sing-box.exe", "artifact_name": "binary-windows-386-legacy-windows-7", "legacy_win7": true, "legacy_name": "windows-7", "naive": false}, {"platform": "darwin", "arch": "arm64", "os": "macos-latest", "goos": "darwin", "goarch": "arm64", "goamd64": "", "binary": "sing-box", "artifact_name": "binary-darwin-arm64", "cgo": "1", "naive": true}, {"platform": "darwin", "arch": "amd64", "os": "macos-26-intel", "goos": "darwin", "goarch": "amd64", "goamd64": "v1", "binary": "sing-box", "artifact_name": "binary-darwin-amd64", "cgo": "1", "naive": true}, {"platform": "darwin", "arch": "amd64v3", "os": "macos-26-intel", "goos": "darwin", "goarch": "amd64", "goamd64": "v3", "binary": "sing-box", "artifact_name": "binary-darwin-amd64v3", "cgo": "1", "naive": true}, {"platform": "darwin", "arch": "amd64", "os": "macos-26-intel", "goos": "darwin", "goarch": "amd64", "goamd64": "v1", "binary": "sing-box", "artifact_name": "binary-darwin-amd64-legacy-macos-10.13", "legacy_macos": true, "legacy_name": "macos-10.13", "macos_deployment_target": "10.13", "cgo": "1", "naive": false}, {"platform": "android", "arch": 386, "os": "ubuntu-26.04", "goos": "android", "goarch": 386, "goamd64": "", "binary": "sing-box", "artifact_name": "binary-android-386", "cgo": "1", "cc_triple": "i686-linux-android23", "naive": true}, {"platform": "android", "arch": "amd64", "os": "ubuntu-26.04", "goos": "android", "goarch": "amd64", "goamd64": "v1", "binary": "sing-box", "artifact_name": "binary-android-amd64", "cgo": "1", "cc_triple": "x86_64-linux-android23", "naive": true}, {"platform": "android", "arch": "amd64v3", "os": "ubuntu-26.04", "goos": "android", "goarch": "amd64", "goamd64": "v3", "binary": "sing-box", "artifact_name": "binary-android-amd64v3", "cgo": "1", "cc_triple": "x86_64-linux-android23", "naive": true}, {"platform": "android", "arch": "arm", "os": "ubuntu-26.04", "goos": "android", "goarch": "arm", "goamd64": "", "binary": "sing-box", "artifact_name": "binary-android-arm", "cgo": "1", "cc_triple": "armv7a-linux-androideabi23", "naive": true}, {"platform": "android", "arch": "arm64", "os": "ubuntu-26.04", "goos": "android", "goarch": "arm64", "goamd64": "", "binary": "sing-box", "artifact_name": "binary-android-arm64", "cgo": "1", "cc_triple": "aarch64-linux-android23", "naive": true}]''')
+          selected = [e for e in entries if (e.get('platform') == 'darwin' and os.environ['BUILD_DARWIN'] == 'true') or (e.get('platform') != 'darwin' and os.environ['BUILD_CLI'] == 'true')]
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              f.write('matrix=' + json.dumps(selected) + '\n')
+          print(f"selected {len(selected)} CLI matrix entries")
+          PYEOF
+
   build_cli:
-    if: ${{ github.event.inputs.build_cli == 'true' }}
+    if: ${{ inputs.build_cli || inputs.build_darwin }}
     name: Build CLI ${{ matrix.platform }}-${{ matrix.arch }} ${{ matrix.variant || matrix.legacy_name }}
     runs-on: ${{ matrix.os }}
     needs: resolve_source
@@ -80,253 +101,7 @@ jobs:
       fail-fast: false
       max-parallel: 13
       matrix:
-        include:
-          - platform: linux
-            arch: arm64
-            os: ubuntu-26.04
-            goos: linux
-            goarch: arm64
-            goamd64: ''
-            binary: sing-box
-            variant: purego
-            artifact_name: binary-linux-arm64-purego
-            naive: true
-          - platform: linux
-            arch: arm64
-            os: ubuntu-26.04
-            goos: linux
-            goarch: arm64
-            goamd64: ''
-            binary: sing-box
-            variant: glibc
-            artifact_name: binary-linux-arm64-glibc
-            cgo: '1'
-            naive: true
-          - platform: linux
-            arch: arm64
-            os: ubuntu-26.04
-            goos: linux
-            goarch: arm64
-            goamd64: ''
-            binary: sing-box
-            variant: musl
-            artifact_name: binary-linux-arm64-musl
-            cgo: '1'
-            naive: true
-          - platform: linux
-            arch: amd64
-            os: ubuntu-26.04
-            goos: linux
-            goarch: amd64
-            goamd64: v1
-            binary: sing-box
-            variant: purego
-            artifact_name: binary-linux-amd64-purego
-            naive: true
-          - platform: linux
-            arch: amd64
-            os: ubuntu-26.04
-            goos: linux
-            goarch: amd64
-            goamd64: v1
-            binary: sing-box
-            variant: glibc
-            artifact_name: binary-linux-amd64-glibc
-            cgo: '1'
-            naive: true
-          - platform: linux
-            arch: amd64
-            os: ubuntu-26.04
-            goos: linux
-            goarch: amd64
-            goamd64: v1
-            binary: sing-box
-            variant: musl
-            artifact_name: binary-linux-amd64-musl
-            cgo: '1'
-            naive: true
-          - platform: linux
-            arch: amd64v3
-            os: ubuntu-26.04
-            goos: linux
-            goarch: amd64
-            goamd64: v3
-            binary: sing-box
-            variant: purego
-            artifact_name: binary-linux-amd64v3-purego
-            naive: true
-          - platform: linux
-            arch: amd64v3
-            os: ubuntu-26.04
-            goos: linux
-            goarch: amd64
-            goamd64: v3
-            binary: sing-box
-            variant: glibc
-            artifact_name: binary-linux-amd64v3-glibc
-            cgo: '1'
-            naive: true
-          - platform: linux
-            arch: amd64v3
-            os: ubuntu-26.04
-            goos: linux
-            goarch: amd64
-            goamd64: v3
-            binary: sing-box
-            variant: musl
-            artifact_name: binary-linux-amd64v3-musl
-            cgo: '1'
-            naive: true
-          - platform: windows
-            arch: arm64
-            os: windows-latest
-            goos: windows
-            goarch: arm64
-            goamd64: ''
-            binary: sing-box.exe
-            variant: purego
-            artifact_name: binary-windows-arm64
-            naive: true
-          - platform: windows
-            arch: amd64
-            os: windows-latest
-            goos: windows
-            goarch: amd64
-            goamd64: v1
-            binary: sing-box.exe
-            variant: purego
-            artifact_name: binary-windows-amd64
-            naive: true
-          - platform: windows
-            arch: amd64v3
-            os: windows-latest
-            goos: windows
-            goarch: amd64
-            goamd64: v3
-            binary: sing-box.exe
-            variant: purego
-            artifact_name: binary-windows-amd64v3
-            naive: true
-          - platform: windows
-            arch: amd64
-            os: ubuntu-26.04
-            goos: windows
-            goarch: amd64
-            goamd64: v1
-            binary: sing-box.exe
-            artifact_name: binary-windows-amd64-legacy-windows-7
-            legacy_win7: true
-            legacy_name: windows-7
-            naive: false
-          - platform: windows
-            arch: 386
-            os: ubuntu-26.04
-            goos: windows
-            goarch: 386
-            goamd64: ''
-            binary: sing-box.exe
-            artifact_name: binary-windows-386-legacy-windows-7
-            legacy_win7: true
-            legacy_name: windows-7
-            naive: false
-          - platform: darwin
-            arch: arm64
-            os: macos-latest
-            goos: darwin
-            goarch: arm64
-            goamd64: ''
-            binary: sing-box
-            artifact_name: binary-darwin-arm64
-            cgo: '1'
-            naive: true
-          - platform: darwin
-            arch: amd64
-            os: macos-latest
-            goos: darwin
-            goarch: amd64
-            goamd64: v1
-            binary: sing-box
-            artifact_name: binary-darwin-amd64
-            cgo: '1'
-            naive: true
-          - platform: darwin
-            arch: amd64v3
-            os: macos-latest
-            goos: darwin
-            goarch: amd64
-            goamd64: v3
-            binary: sing-box
-            artifact_name: binary-darwin-amd64v3
-            cgo: '1'
-            naive: true
-          - platform: darwin
-            arch: amd64
-            os: macos-latest
-            goos: darwin
-            goarch: amd64
-            goamd64: v1
-            binary: sing-box
-            artifact_name: binary-darwin-amd64-legacy-macos-10.13
-            legacy_macos: true
-            legacy_name: macos-10.13
-            macos_deployment_target: '10.13'
-            cgo: '1'
-            naive: false
-          - platform: android
-            arch: 386
-            os: ubuntu-26.04
-            goos: android
-            goarch: 386
-            goamd64: ''
-            binary: sing-box
-            artifact_name: binary-android-386
-            cgo: '1'
-            cc_triple: 'i686-linux-android23'
-            naive: true
-          - platform: android
-            arch: amd64
-            os: ubuntu-26.04
-            goos: android
-            goarch: amd64
-            goamd64: v1
-            binary: sing-box
-            artifact_name: binary-android-amd64
-            cgo: '1'
-            cc_triple: 'x86_64-linux-android23'
-            naive: true
-          - platform: android
-            arch: amd64v3
-            os: ubuntu-26.04
-            goos: android
-            goarch: amd64
-            goamd64: v3
-            binary: sing-box
-            artifact_name: binary-android-amd64v3
-            cgo: '1'
-            cc_triple: 'x86_64-linux-android23'
-            naive: true
-          - platform: android
-            arch: arm
-            os: ubuntu-26.04
-            goos: android
-            goarch: arm
-            goamd64: ''
-            binary: sing-box
-            artifact_name: binary-android-arm
-            cgo: '1'
-            cc_triple: 'armv7a-linux-androideabi23'
-            naive: true
-          - platform: android
-            arch: arm64
-            os: ubuntu-26.04
-            goos: android
-            goarch: arm64
-            goamd64: ''
-            binary: sing-box
-            artifact_name: binary-android-arm64
-            cgo: '1'
-            cc_triple: 'aarch64-linux-android23'
-            naive: true
+        include: ${{ fromJSON(needs.resolve_source.outputs.cli_matrix) }}
     steps:
       - name: Setup Go for Darwin
         if: matrix.platform == 'darwin' && matrix.legacy_macos != true
@@ -368,7 +143,14 @@ jobs:
         uses: actions/cache@v5
         with:
           path: ~/go/go_osx
-          key: go-osx-macos1013-${{ hashFiles('sing-box/.github/setup_go_for_macos1013.sh') }}
+          key: go-osx-macos1013-${{ runner.arch }}-${{ hashFiles('sing-box/.github/setup_go_for_macos1013.sh') }}
+
+      - name: Patch Go setup script for Intel runner
+        if: matrix.legacy_macos == true && runner.arch == 'X64'
+        run: |
+          sed -i.bak 's/darwin-arm64/darwin-amd64/g' sing-box/.github/setup_go_for_macos1013.sh
+          rm -f sing-box/.github/setup_go_for_macos1013.sh.bak
+          grep -n 'darwin-' sing-box/.github/setup_go_for_macos1013.sh
 
       - name: Setup Go for macOS 10.13
         if: matrix.legacy_macos == true && steps.cache-go-for-macos1013.outputs.cache-hit != 'true'
@@ -859,7 +641,7 @@ jobs:
       - name: Decode Keystore
         run: |
           set -euo pipefail
-          printf '%s' "$RELEASE_KEYSTORE_FILE" | base64 -d > sing-box-for-android/app/release.keystore
+          printf '%s' "$RELEASE_KEYSTORE_FILE" | base64 -di > sing-box-for-android/app/release.keystore
         env:
           RELEASE_KEYSTORE_FILE: ${{ secrets.SIGN_KEY }}
 
@@ -1254,14 +1036,14 @@ jobs:
     name: Finalize build artifacts
     runs-on: ubuntu-latest
     needs: [resolve_source, build_cli, build_android_library, build_android, build_windows_gui, build_linux_gui]
-    if: ${{ always() && needs.resolve_source.result == 'success' && (inputs.build_cli || inputs.build_android_gui || inputs.build_windows_gui || inputs.build_linux_gui) && (!inputs.build_cli || needs.build_cli.result == 'success') && (!inputs.build_android_gui || (needs.build_android_library.result == 'success' && needs.build_android.result == 'success')) && (!inputs.build_windows_gui || needs.build_windows_gui.result == 'success') && (!inputs.build_linux_gui || needs.build_linux_gui.result == 'success') }}
+    if: ${{ always() && needs.resolve_source.result == 'success' && ((inputs.build_cli || inputs.build_darwin) || inputs.build_android_gui || inputs.build_windows_gui || inputs.build_linux_gui) && (!(inputs.build_cli || inputs.build_darwin) || needs.build_cli.result == 'success') && (!inputs.build_android_gui || (needs.build_android_library.result == 'success' && needs.build_android.result == 'success')) && (!inputs.build_windows_gui || needs.build_windows_gui.result == 'success') && (!inputs.build_linux_gui || needs.build_linux_gui.result == 'success') }}
     permissions:
       actions: read
       contents: read
       artifact-metadata: write
     steps:
       - name: Download CLI artifacts
-        if: inputs.build_cli
+        if: inputs.build_cli || inputs.build_darwin
         uses: actions/download-artifact@v8
         with:
           pattern: binary-*
@@ -1318,7 +1100,7 @@ jobs:
             --arg built_at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
             --argjson run_id "${{ github.run_id }}" \
             --argjson run_attempt "${{ github.run_attempt }}" \
-            --argjson build_cli "${{ inputs.build_cli }}" \
+            --argjson build_cli "${{ inputs.build_cli || inputs.build_darwin }}" \
             --argjson build_android_gui "${{ inputs.build_android_gui }}" \
             --argjson build_windows_gui "${{ inputs.build_windows_gui }}" \
             --argjson build_linux_gui "${{ inputs.build_linux_gui }}" \
@@ -1447,9 +1229,6 @@ jobs:
         run: |
           import hashlib
           import os
-          import shutil
-          import tarfile
-          import zipfile
           from pathlib import Path
 
           source = Path("release-inputs")
@@ -1470,34 +1249,23 @@ jobs:
               if not files or any(p.stat().st_size == 0 for p in files):
                   raise SystemExit(f"Empty artifact or file: {group.name}")
 
-              if not group.name.startswith("binary-"):
-                  # APK（含 SFA-version-metadata.json）、安装包保留原文件名
+              if group.name.startswith("binary-"):
+                  # build_cli 已把核心程序打包成 sing-box-<version>-<platform>-<arch>.tar.gz/.zip，
+                  # artifact 里是压缩包而不是裸 sing-box，保留原文件名，不要二次打包
                   for file in files:
-                      file.rename(destination(file.name))
-                  continue
+                      if not (file.name.startswith(f"sing-box-{os.environ['VERSION']}-")
+                              and (file.name.endswith(".tar.gz") or file.name.endswith(".zip"))):
+                          raise SystemExit(f"Unexpected CLI artifact file: {group.name}/{file.name}")
 
-              # 核心程序和依赖库一起打包：binary-<platform>-<arch...> -> sing-box-<version>-<platform>-<arch...>
-              rest = group.name.removeprefix("binary-")
-              platform = rest.split("-", 1)[0]
-              asset_name = f"sing-box-{os.environ['VERSION']}-{rest.removesuffix('-purego')}"
-              windows = platform == "windows"
-              binary = group / ("sing-box.exe" if windows else "sing-box")
-              if not binary.is_file():
-                  raise SystemExit(f"Missing executable: {binary}")
-              if windows:
-                  with zipfile.ZipFile(destination(asset_name + ".zip"), "x", zipfile.ZIP_DEFLATED) as archive:
-                      for file in files:
-                          archive.write(file, Path(asset_name) / file.relative_to(group))
-              else:
-                  # Artifact 传输不保留 UNIX 执行位，在 tar 头中恢复权限
-                  def executable_mode(member):
-                      if member.name == f"{asset_name}/sing-box":
-                          member.mode = 0o755
-                      return member
-
-                  with tarfile.open(destination(asset_name + ".tar.gz"), "x:gz", compresslevel=6) as archive:
-                      archive.add(group, arcname=asset_name, filter=executable_mode)
-              shutil.rmtree(group)
+              # APK（含 SFA-version-metadata.json）、安装包、CLI 压缩包都保留原文件名；
+              # metadata 每个 variant 都有一份，内容相同则只留一份，内容不同才报错
+              for file in files:
+                  target = output / file.name
+                  if target.exists():
+                      if target.read_bytes() == file.read_bytes():
+                          continue
+                      raise SystemExit(f"Duplicate Release asset name: {file.name}")
+                  file.rename(destination(file.name))
 
           assets = sorted(output.iterdir())
           if not assets:
@@ -1518,6 +1286,7 @@ jobs:
           tag_name: v${{ env.VERSION }}
           target_commitish: ${{ github.sha }}
           name: ${{ env.VERSION }}
+          prerelease: false
           body: |
             Build time: ${{ env.DATE }}
             Commit: ${{ github.sha }}
