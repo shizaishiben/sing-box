@@ -29,7 +29,7 @@ func parseComparableSemver(version string) (badversion.Version, uint64, bool) {
 	if !semver.IsValid(normalizedVersion) {
 		return badversion.Version{}, 0, false
 	}
-	const forkSuffix = "-reF1nd"
+	const forkSuffix = "-xuzhimo"
 	suffixIndex := strings.LastIndex(normalizedVersion, forkSuffix)
 	if suffixIndex == -1 {
 		return badversion.Parse(normalizedVersion), 0, true
