@@ -85,10 +85,10 @@ require (
 require github.com/cilium/ebpf v0.22.1-0.20261119135504-862b60f0fc93 // indirect
 
 replace (
-	github.com/anytls/sing-anytls => github.com/reF1nd/sing-anytls-old v0.0.14-0.20270101073316-19aa4dc80cd6
-	github.com/sagernet/quic-go => github.com/reF1nd/quic-go v0.61.0-sing-box-mod.16.0.20261231172654-65079d1e04ba
-	github.com/sagernet/sing-snell => github.com/reF1nd/sing-snell v0.0.0-20270101072914-4cc52c7b916f
-	github.com/sagernet/sing-tun => github.com/reF1nd/sing-tun v0.9.7-0.20261231172959-d1dfe17b5dc7
+	github.com/anytls/sing-anytls => github.com/shizaishiben/sing-anytls-old v0.0.14-0.20270101073316-19aa4dc80cd6
+	github.com/sagernet/quic-go => github.com/shizaishiben/quic-go v0.61.0-sing-box-mod.16.0.20261231172654-65079d1e04ba
+	github.com/sagernet/sing-snell => github.com/shizaishiben/sing-snell v0.0.0-20270101072914-4cc52c7b916f
+	github.com/sagernet/sing-tun => github.com/shizaishiben/sing-tun v0.9.7-0.20261231172959-d1dfe17b5dc7
 )
 
 require (
@@ -205,8 +205,8 @@ require (
 	zombiezen.com/go/capnproto2 v2.18.2+incompatible // indirect
 )
 
-replace github.com/sagernet/sing-quic => github.com/reF1nd/sing-quic v0.7.2-0.20261231172725-fadc4e736e4d
+replace github.com/sagernet/sing-quic => github.com/shizaishiben/sing-quic v0.7.2-0.20261231172725-fadc4e736e4d
 
-replace github.com/CHIZI-0618/sing-ebpf => github.com/reF1nd/sing-ebpf v0.1.0-beta.8.0.20261231172707-198bbd128016
+replace github.com/CHIZI-0618/sing-ebpf => github.com/shizaishiben/sing-ebpf v0.1.0-beta.8.0.20261231172707-198bbd128016
 
-replace github.com/sagernet/sing => github.com/reF1nd/sing v0.9.7-0.20261231174010-eb911c39409a
+replace github.com/sagernet/sing => github.com/shizaishiben/sing v0.9.7-0.20261231174010-eb911c39409a

@@ -14,7 +14,7 @@ import (
 	"github.com/spf13/cobra"
 )
 
-const serviceName = "sing-box-daemon-reF1nd"
+const serviceName = "sing-box-daemon-xuzhimo"
 
 var mainCommand = &cobra.Command{
 	Use:     serviceName,
