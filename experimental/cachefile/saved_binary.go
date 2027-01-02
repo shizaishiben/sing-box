@@ -16,7 +16,7 @@ import (
 // The branch envelope has its own version namespace. Its payload is the
 // unchanged upstream SavedBinary wire format, including that format's version.
 const (
-	branchBinaryMagic        = "\x00reF1nd:SavedBinary\x00"
+	branchBinaryMagic        = "\x00xuzhimo:SavedBinary\x00"
 	branchBinaryVersion byte = 1
 )
 

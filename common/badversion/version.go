@@ -131,7 +131,7 @@ func parseComparableSemver(version string) (Version, uint64, bool) {
 	if !semver.IsValid(normalizedVersion) {
 		return Version{}, 0, false
 	}
-	const forkSuffix = "-reF1nd"
+	const forkSuffix = "-xuzhimo"
 	suffixIndex := strings.LastIndex(normalizedVersion, forkSuffix)
 	if suffixIndex == -1 {
 		return Parse(normalizedVersion), 0, true

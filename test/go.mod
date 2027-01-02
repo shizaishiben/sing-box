@@ -5,15 +5,15 @@ go 1.26.11
 require github.com/sagernet/sing-box v0.0.0
 
 replace (
-	github.com/CHIZI-0618/sing-ebpf => github.com/reF1nd/sing-ebpf v0.1.0-beta.8.0.20261231122039-75aefa12ddb2
-	github.com/sagernet/quic-go => github.com/reF1nd/quic-go v0.66.0-sing-box-mod.1.0.20261228161541-4e55da0e7a3b
-	github.com/sagernet/sing => github.com/reF1nd/sing v0.9.7-0.20261231142237-9d01da4053f0
-	github.com/sagernet/sing-anytls => github.com/reF1nd/sing-anytls v0.0.0-20270101065324-a2fbfa7cadea
+	github.com/CHIZI-0618/sing-ebpf => github.com/shizaishiben/sing-ebpf v0.1.0-beta.8.0.20261231122039-75aefa12ddb2
+	github.com/sagernet/quic-go => github.com/shizaishiben/quic-go v0.66.0-sing-box-mod.1.0.20261228161541-4e55da0e7a3b
+	github.com/sagernet/sing => github.com/shizaishiben/sing v0.9.7-0.20261231142237-9d01da4053f0
+	github.com/sagernet/sing-anytls => github.com/shizaishiben/sing-anytls v0.0.0-20270101065324-a2fbfa7cadea
 	github.com/sagernet/sing-box => ../
-	github.com/sagernet/sing-quic => github.com/reF1nd/sing-quic v0.7.2-0.20270102041414-92bd67f75355
-	github.com/sagernet/sing-snell => github.com/reF1nd/sing-snell v0.0.0-20270101072914-e3e963eba4b2
-	github.com/sagernet/sing-tun => github.com/reF1nd/sing-tun v0.9.7-0.20261231123749-cd7ecfb7a75d
-	github.com/sagernet/sing-wireguard => github.com/reF1nd/sing-wireguard v0.0.0-20261231121719-d36de0d1ac49
+	github.com/sagernet/sing-quic => github.com/shizaishiben/sing-quic v0.7.2-0.20270102041414-92bd67f75355
+	github.com/sagernet/sing-snell => github.com/shizaishiben/sing-snell v0.0.0-20270101072914-e3e963eba4b2
+	github.com/sagernet/sing-tun => github.com/shizaishiben/sing-tun v0.9.7-0.20261231123749-cd7ecfb7a75d
+	github.com/sagernet/sing-wireguard => github.com/shizaishiben/sing-wireguard v0.0.0-20261231121719-d36de0d1ac49
 )
 
 require (
